@@ -1,0 +1,82 @@
+:root {
+  --green: #123f33;
+  --green-soft: #e6efe8;
+  --orange: #b5452b;
+  --text: #1d2b26;
+  --muted: #5b6b64;
+  --line: #d9e2dc;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: #f4f7f5;
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: #fff;
+  padding: 16px 20px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.top { display: flex; justify-content: space-between; align-items: center; }
+.brand { font-size: 26px; font-weight: 800; color: var(--green); }
+.tag { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; }
+
+h1 { font-size: 28px; color: var(--green); margin: 14px 0 2px; }
+.meta { color: var(--muted); font-size: 15px; margin: 0; }
+
+.map {
+  margin-top: 14px;
+  height: 220px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--green-soft);
+}
+.map iframe { width: 100%; height: 100%; border: 0; }
+
+.legend { font-size: 13px; font-weight: 600; margin-top: 8px; }
+.legend b { color: var(--orange); }
+
+.note {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--green-soft);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--green);
+}
+
+.label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.5px; margin-top: 20px; }
+.access { color: var(--orange); font-weight: 700; margin-top: 6px; }
+
+.photo { margin-top: 8px; width: 100%; border-radius: 12px; display: block; }
+.caption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+.spacer { flex: 1; min-height: 24px; }
+
+.btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.inactive { margin-top: 40px; }
+.inactive p { font-size: 17px; line-height: 1.5; }
+.foot { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: center; }
