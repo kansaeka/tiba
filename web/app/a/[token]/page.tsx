@@ -1,26 +1,7 @@
 import { createHash } from 'node:crypto';
 import { connection } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-
-type CarAccess = 'enter' | 'stop_main_road' | 'none';
-
-type Shared = {
-  label: string;
-  address_text: string | null;
-  entrance_lat: number;
-  entrance_lng: number;
-  motor_access: boolean;
-  car_access: CarAccess;
-  access_note: string | null;
-  photoUrl: string | null;
-  caption: string | null;
-};
-
-const CAR_TEXT: Record<CarAccess, string> = {
-  enter: 'Mobil bisa masuk.',
-  stop_main_road: 'Mobil berhenti di jalan utama.',
-  none: 'Mobil tidak bisa mendekat.',
-};
+import { CourierView, type Shared } from './CourierView';
 
 /** Periksa token di server. Mengembalikan null untuk token salah, dicabut, kedaluwarsa, atau alamat terhapus. */
 async function getShared(token: string): Promise<Shared | null> {
@@ -59,7 +40,20 @@ async function getShared(token: string): Promise<Shared | null> {
     photoUrl = signed?.signedUrl ?? null;
   }
 
-  return { ...(a as Omit<Shared, 'photoUrl' | 'caption'>), photoUrl, caption: lm?.caption ?? null };
+  const expiresText = new Date(link.expires_at).toLocaleString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return {
+    ...(a as Omit<Shared, 'photoUrl' | 'caption' | 'expiresText'>),
+    photoUrl,
+    caption: lm?.caption ?? null,
+    expiresText,
+  };
 }
 
 export default async function CourierPage(props: PageProps<'/a/[token]'>) {
@@ -73,62 +67,27 @@ export default async function CourierPage(props: PageProps<'/a/[token]'>) {
     data = null;
   }
 
-  if (!data) {
-    return (
-      <main className="wrap">
-        <div className="top">
-          <span className="brand">tiba.</span>
-          <span className="tag">WEB KURIR</span>
-        </div>
-        <div className="inactive">
-          <h1>Tautan tidak aktif</h1>
-          <p>Minta tautan baru kepada pengirim.</p>
+  if (!data) return <Inactive />;
+  return <CourierView d={data} />;
+}
+
+function Inactive() {
+  return (
+    <div className="page">
+      <header className="bar">
+        <span className="brand">tiba.</span>
+        <span className="bar-note">Petunjuk pintu masuk</span>
+      </header>
+      <main className="gone">
+        <h1>Tautan ini sudah tidak aktif.</h1>
+        <p className="lede">
+          Penghuni sudah mencabutnya, masa berlakunya habis, atau alamatnya dihapus. Minta tautan baru kepada penerima paket.
+        </p>
+        <div className="gone-art" aria-hidden="true">
+          <span className="gone-road" />
+          <span className="gone-pin">P</span>
         </div>
       </main>
-    );
-  }
-
-  const { entrance_lat: lat, entrance_lng: lng } = data;
-  const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-  const embedUrl = `https://maps.google.com/maps?q=${lat},${lng}&z=18&output=embed`;
-
-  return (
-    <main className="wrap">
-      <div className="top">
-        <span className="brand">tiba.</span>
-        <span className="tag">WEB KURIR</span>
-      </div>
-
-      <h1>{data.label}</h1>
-      <p className="meta">
-        {data.address_text ? `${data.address_text} • ` : ''}
-        {data.motor_access ? 'Akses motor' : 'Motor tidak bisa masuk'}
-      </p>
-
-      <div className="map">
-        <iframe src={embedUrl} title="Lokasi gerbang" loading="lazy" referrerPolicy="no-referrer" />
-      </div>
-      <div className="legend">
-        <b>Titik peta</b> = gerbang yang ditandai penghuni
-      </div>
-
-      {data.access_note ? <div className="note">{data.access_note}</div> : null}
-      <p className="access">{CAR_TEXT[data.car_access]}</p>
-
-      {data.photoUrl ? (
-        <>
-          <div className="label">PATOKAN</div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="photo" src={data.photoUrl} alt={data.caption ?? 'Foto gerbang'} />
-          {data.caption ? <p className="caption">{data.caption}</p> : null}
-        </>
-      ) : null}
-
-      <div className="spacer" />
-      <a className="btn" href={navUrl} target="_blank" rel="noopener noreferrer">
-        Navigasi ke gerbang
-      </a>
-      <p className="foot">Informasi ini dibagikan oleh penghuni dan berlaku sampai tautan dicabut.</p>
-    </main>
+    </div>
   );
 }
