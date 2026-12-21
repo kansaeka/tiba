@@ -1,8 +1,8 @@
 import { decode } from 'base64-arraybuffer';
-import * as Crypto from 'expo-crypto';
 import { requireUserId } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
 import type { Landmark } from '@/types';
+import { uuid } from '@/lib/id';
 
 export type LandmarkView = Landmark & { url: string | null };
 
@@ -28,7 +28,7 @@ export async function getLandmarks(addressId: string): Promise<LandmarkView[]> {
 /** MVP: satu foto per alamat. Foto lama dihapus setelah foto baru tersimpan. */
 export async function uploadLandmark(addressId: string, base64: string, caption: string | null) {
   const uid = await requireUserId();
-  const path = `${uid}/${addressId}/${Crypto.randomUUID()}.jpg`;
+  const path = `${uid}/${addressId}/${uuid()}.jpg`;
 
   const { error: upErr } = await supabase.storage
     .from('landmarks')
