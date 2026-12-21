@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { EntrancePicker, PickerValue } from '@/components/EntrancePicker';
-import { Button, C, Field, Loading, Screen } from '@/components/ui';
+import { Button, Field, Loading, s, Screen, Status } from '@/components/ui';
 import { getCurrentLocation, LatLng } from '@/lib/location';
 import { getAddress, saveAddressPoints } from '@/services/addresses';
 import type { EntranceSource } from '@/types';
@@ -103,14 +103,18 @@ export default function PointStep() {
 
   return (
     <Screen
-      tag="1 / 3"
+      step={{ now: 1, total: 3 }}
       title="Tandai gerbang"
-      subtitle="Tandai bangunan (B), lalu geser pin P ke pintu masuk."
+      subtitle="Tandai bangunan, lalu taruh pin P di pintu masuk yang bisa dicapai kurir."
       footer={
-        <>
-          <Button label="Saya sedang di gerbang" variant="secondary" onPress={useMyPositionForEntrance} loading={locating} />
-          <Button label="Simpan titik dan lanjut" onPress={save} loading={saving} disabled={!canSave} />
-        </>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Button icon="locate" label="Saya di gerbang" variant="secondary" onPress={useMyPositionForEntrance} loading={locating} />
+          </View>
+          <View style={{ flex: 1.15 }}>
+            <Button label="Simpan, lanjut" onPress={save} loading={saving} disabled={!canSave} />
+          </View>
+        </View>
       }
     >
       <EntrancePicker
@@ -124,21 +128,27 @@ export default function PointStep() {
         }}
       />
 
-      <View style={{ marginTop: 8 }}>
+      <View style={{ marginTop: 4 }}>
         {gpsDenied ? (
-          <Text style={{ color: C.orange, fontWeight: '700' }}>GPS tidak tersedia. Pilih titik secara manual di peta.</Text>
+          <Status ok={false} text="GPS tidak tersedia, pilih titik di peta" />
         ) : accuracy ? (
-          <Text style={{ color: C.orange, fontWeight: '700' }}>Estimasi akurasi GPS ±{Math.round(accuracy)} m</Text>
+          <Status ok={accuracy <= 15} text={`Akurasi GPS sekitar ${Math.round(accuracy)} m`} />
         ) : null}
         {manualMoved && value.entrance ? (
-          <Text style={{ color: C.muted, marginTop: 4 }}>Titik P: dikoreksi manual</Text>
+          <Text style={[s.meta, { marginTop: 6 }]}>Titik P dikoreksi manual.</Text>
         ) : source === 'gps' && value.entrance ? (
-          <Text style={{ color: C.muted, marginTop: 4 }}>Titik P: dari GPS di gerbang</Text>
+          <Text style={[s.meta, { marginTop: 6 }]}>Titik P diambil dari GPS di depan gerbang.</Text>
         ) : null}
       </View>
 
-      <Field label="NAMA ALAMAT" value={label} onChangeText={setLabel} placeholder="Kos Melati" />
-      <Field label="ALAMAT SINGKAT (OPSIONAL)" value={addressText} onChangeText={setAddressText} placeholder="Pogung, Sleman" />
+      <Field label="Nama alamat" value={label} onChangeText={setLabel} placeholder="Kos Melati" />
+      <Field
+        label="Daerah"
+        value={addressText}
+        onChangeText={setAddressText}
+        placeholder="Pogung, Sleman"
+        hint="Boleh dikosongkan. Tampil di bawah nama untuk kurir."
+      />
     </Screen>
   );
 }

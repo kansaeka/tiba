@@ -1,7 +1,8 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Switch, Text, View } from 'react-native';
-import { Button, C, Chip, Field, s, Screen } from '@/components/ui';
+import { Alert, Pressable, Text, View } from 'react-native';
+import { Button, C, Chip, F, Field, s, Screen, Section } from '@/components/ui';
 import { getAddress, saveAccess } from '@/services/addresses';
 import { CAR_ACCESS_LABEL, CarAccess } from '@/types';
 
@@ -36,35 +37,57 @@ export default function AccessStep() {
     }
   }
 
+  const tooShort = note.trim().length < 5;
+
   return (
     <Screen
-      tag="3 / 3"
+      step={{ now: 3, total: 3 }}
       title="Cek akses"
-      subtitle="Pilih kendaraan yang bisa masuk."
-      footer={<Button label="Simpan alamat" onPress={save} loading={saving} disabled={note.trim().length < 5} />}
+      subtitle="Kendaraan apa yang bisa sampai ke gerbang, dan belokan terakhirnya."
+      footer={<Button label="Simpan alamat" onPress={save} loading={saving} disabled={tooShort} />}
     >
-      <View style={[s.card, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: C.text }}>
-          Motor • {motor ? 'Bisa masuk' : 'Tidak bisa masuk'}
-        </Text>
-        <Switch value={motor} onValueChange={setMotor} trackColor={{ true: C.green }} />
-      </View>
+      <Section title="Motor">
+        <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
+          {[true, false].map((v) => (
+            <Pressable
+              key={String(v)}
+              onPress={() => setMotor(v)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: motor === v }}
+              style={{
+                flex: 1,
+                borderRadius: 20,
+                padding: 16,
+                backgroundColor: motor === v ? C.green : C.mint,
+              }}
+            >
+              <Ionicons name={v ? 'bicycle' : 'close-circle-outline'} size={24} color={motor === v ? '#fff' : C.green} />
+              <Text style={{ fontFamily: F.bold, fontSize: 16, marginTop: 8, color: motor === v ? '#fff' : C.ink }}>
+                {v ? 'Bisa masuk' : 'Tidak bisa'}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      </Section>
 
-      <Text style={s.sectionLabel}>MOBIL</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-        {(Object.keys(CAR_ACCESS_LABEL) as CarAccess[]).map((k) => (
-          <Chip key={k} label={CAR_ACCESS_LABEL[k]} active={car === k} onPress={() => setCar(k)} />
-        ))}
-      </View>
+      <Section title="Mobil">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+          {(Object.keys(CAR_ACCESS_LABEL) as CarAccess[]).map((k) => (
+            <Chip key={k} label={CAR_ACCESS_LABEL[k]} active={car === k} onPress={() => setCar(k)} />
+          ))}
+        </View>
+      </Section>
 
       <Field
-        label="PETUNJUK DARI JALAN UTAMA"
+        label="Petunjuk dari jalan utama"
         value={note}
         onChangeText={setNote}
         multiline
-        style={{ minHeight: 110, textAlignVertical: 'top' }}
-        placeholder="Masuk gang, lalu belok kanan di ujung tembok. Gerbang hijau ada di kiri."
+        style={{ minHeight: 120, textAlignVertical: 'top', paddingTop: 14 }}
+        placeholder="Masuk gang di sebelah warung biru, belok kanan di ujung tembok. Gerbang hijau di kiri."
+        hint={tooShort ? 'Tulis minimal satu kalimat pendek.' : `${note.trim().length} karakter. Kalimat ini tampil besar di halaman kurir.`}
       />
+      <Text style={[s.meta, { marginTop: 14 }]}>Contoh yang membantu: nama gang, arah belok, warna gerbang, sisi kiri atau kanan.</Text>
     </Screen>
   );
 }

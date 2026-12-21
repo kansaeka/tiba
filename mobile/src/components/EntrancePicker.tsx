@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import MapView, { Circle, MapPressEvent, Marker, Polyline } from 'react-native-maps';
 import type { LatLng } from '@/lib/location';
 import { haversineMeters } from '@/lib/location';
-import { C, Chip } from './ui';
+import { Pin } from './RouteSketch';
+import { C, Chip, F, IconButton } from './ui';
 
 type Mode = 'building' | 'entrance';
 
@@ -23,6 +24,8 @@ export function EntrancePicker(props: {
 }) {
   const { center, value, accuracy, onChange, onEntranceManual } = props;
   const [mode, setMode] = useState<Mode>(value.building ? 'entrance' : 'building');
+  const [satellite, setSatellite] = useState(false);
+  const map = useRef<MapView>(null);
 
   const toLL = (p: LatLng) => ({ latitude: p.lat, longitude: p.lng });
 
@@ -43,35 +46,36 @@ export function EntrancePicker(props: {
 
   return (
     <View>
-      <View style={st.modes}>
-        <Chip label="B  Bangunan" active={mode === 'building'} onPress={() => setMode('building')} />
-        <Chip label="P  Pintu masuk" active={mode === 'entrance'} onPress={() => setMode('entrance')} />
+      <View style={st.modes} accessibilityRole="radiogroup">
+        <Chip label="Bangunan" active={mode === 'building'} onPress={() => setMode('building')} />
+        <Chip label="Pintu masuk" active={mode === 'entrance'} onPress={() => setMode('entrance')} />
       </View>
       <Text style={st.hint}>
-        {mode === 'building'
-          ? 'Ketuk peta di atas bangunan.'
-          : 'Ketuk peta di pintu masuk, atau geser pin P.'}
+        {mode === 'building' ? 'Ketuk peta di atas bangunan.' : 'Ketuk peta di depan gerbang, atau geser pin P.'}
       </Text>
 
       <View style={st.mapWrap}>
         <MapView
+          ref={map}
           style={StyleSheet.absoluteFill}
           initialRegion={{
             latitude: center.lat,
             longitude: center.lng,
-            latitudeDelta: 0.0025,
-            longitudeDelta: 0.0025,
+            latitudeDelta: 0.0022,
+            longitudeDelta: 0.0022,
           }}
+          mapType={satellite ? 'hybrid' : 'standard'}
           onPress={handlePress}
           showsUserLocation
-          showsMyLocationButton
+          showsMyLocationButton={false}
+          showsBuildings
           toolbarEnabled={false}
         >
           {accuracy && value.building ? (
             <Circle
               center={toLL(value.building)}
               radius={accuracy}
-              strokeColor="rgba(18,63,51,0.4)"
+              strokeColor="rgba(18,63,51,0.35)"
               fillColor="rgba(18,63,51,0.08)"
             />
           ) : null}
@@ -80,16 +84,14 @@ export function EntrancePicker(props: {
             <Polyline
               coordinates={[toLL(value.building), toLL(value.entrance)]}
               strokeColor={C.orange}
-              strokeWidth={2}
-              lineDashPattern={[6, 6]}
+              strokeWidth={3}
+              lineDashPattern={[8, 8]}
             />
           ) : null}
 
           {value.building ? (
             <Marker coordinate={toLL(value.building)} anchor={{ x: 0.5, y: 0.5 }}>
-              <View style={[st.pin, st.pinB]}>
-                <Text style={st.pinText}>B</Text>
-              </View>
+              <Pin kind="B" />
             </Marker>
           ) : null}
 
@@ -104,37 +106,41 @@ export function EntrancePicker(props: {
                 onEntranceManual();
               }}
             >
-              <View style={[st.pin, st.pinP]}>
-                <Text style={st.pinText}>P</Text>
-              </View>
+              <Pin kind="P" size={34} />
             </Marker>
           ) : null}
         </MapView>
+        <View style={st.mapCtl}>
+          <IconButton
+            icon={satellite ? 'map' : 'earth'}
+            label={satellite ? 'Tampilkan peta jalan' : 'Tampilkan citra satelit'}
+            active={satellite}
+            onPress={() => setSatellite((v) => !v)}
+          />
+        </View>
       </View>
 
       <View style={st.legend}>
-        <Text style={st.legendText}>B Bangunan    P Pintu masuk</Text>
-        {distance !== null ? <Text style={st.legendText}>B–P ± {distance} m</Text> : null}
+        <View style={st.legendItem}>
+          <Pin kind="B" size={20} />
+          <Text style={st.legendText}>Bangunan</Text>
+        </View>
+        <View style={st.legendItem}>
+          <Pin kind="P" size={20} />
+          <Text style={st.legendText}>Pintu masuk</Text>
+        </View>
+        {distance !== null ? <Text style={[st.legendText, { marginLeft: 'auto' }]}>{distance} m</Text> : null}
       </View>
     </View>
   );
 }
 
 const st = StyleSheet.create({
-  modes: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  hint: { fontSize: 13, color: C.muted, marginTop: 8 },
-  mapWrap: { height: 340, borderRadius: 14, overflow: 'hidden', marginTop: 10, backgroundColor: '#DDE7E0' },
-  pin: {
-    width: 30,
-    height: 30,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  pinB: { backgroundColor: C.green, borderRadius: 7 },
-  pinP: { backgroundColor: C.orange, borderRadius: 15 },
-  pinText: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  legend: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-  legendText: { fontSize: 13, fontWeight: '600', color: C.text },
+  modes: { flexDirection: 'row', gap: 8, marginTop: 14 },
+  hint: { fontFamily: F.regular, fontSize: 14, color: C.muted, marginTop: 10 },
+  mapWrap: { height: 360, borderRadius: 24, overflow: 'hidden', marginTop: 12, backgroundColor: C.mint },
+  mapCtl: { position: 'absolute', right: 12, top: 12 },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 12 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  legendText: { fontFamily: F.semibold, fontSize: 14, color: C.ink },
 });

@@ -1,8 +1,8 @@
 import { decode } from 'base64-arraybuffer';
 import { requireUserId } from '@/lib/auth';
+import { uuid } from '@/lib/id';
 import { supabase } from '@/lib/supabase';
 import type { Landmark } from '@/types';
-import { uuid } from '@/lib/id';
 
 export type LandmarkView = Landmark & { url: string | null };
 

@@ -49,3 +49,14 @@ export function formatExpiry(iso: string) {
   const mm = String(d.getMinutes()).padStart(2, '0');
   return `${d.getDate()} ${BULAN[d.getMonth()]}, ${hh}.${mm}`;
 }
+
+/** ID alamat milik akun ini yang punya tautan aktif (untuk status di daftar dan profil). */
+export async function activeLinkAddressIds(): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from('share_links')
+    .select('address_id')
+    .is('revoked_at', null)
+    .gt('expires_at', new Date().toISOString());
+  if (error) throw error;
+  return new Set((data ?? []).map((r: { address_id: string }) => r.address_id));
+}

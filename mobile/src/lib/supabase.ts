@@ -10,6 +10,8 @@ if (!url || !anonKey) {
   throw new Error('Isi EXPO_PUBLIC_SUPABASE_URL dan EXPO_PUBLIC_SUPABASE_ANON_KEY di mobile/.env, lalu restart Expo.');
 }
 
+// Saat Expo merender halaman web di server (Node), `window` tidak ada dan AsyncStorage
+// akan membuat seluruh `expo start` crash. Di HP/emulator kondisi ini selalu false.
 const isServer = typeof window === 'undefined';
 
 export const supabase = createClient(url, anonKey, {

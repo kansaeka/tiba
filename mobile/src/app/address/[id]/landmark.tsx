@@ -1,8 +1,9 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Alert, Image, Text, View } from 'react-native';
-import { Button, C, Field, Screen } from '@/components/ui';
+import { Alert, Image, Pressable, Text, View } from 'react-native';
+import { Button, C, F, Field, s, Screen } from '@/components/ui';
 import { getLandmarks, LandmarkView, updateCaption, uploadLandmark } from '@/services/landmarks';
 
 type Picked = { uri: string; base64: string };
@@ -29,25 +30,24 @@ export default function LandmarkStep() {
     mediaTypes: ['images'],
     quality: 0.5,
     base64: true,
-    allowsEditing: false,
+    allowsEditing: true,
+    aspect: [4, 3],
   };
 
   async function fromCamera() {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Kamera ditolak', 'Pilih foto dari galeri sebagai gantinya.', [
+      Alert.alert('Kamera tidak diizinkan', 'Pilih foto dari galeri sebagai gantinya.', [
         { text: 'Batal', style: 'cancel' },
         { text: 'Buka galeri', onPress: fromGallery },
       ]);
       return;
     }
-    const res = await ImagePicker.launchCameraAsync(options);
-    takeResult(res);
+    takeResult(await ImagePicker.launchCameraAsync(options));
   }
 
   async function fromGallery() {
-    const res = await ImagePicker.launchImageLibraryAsync(options);
-    takeResult(res);
+    takeResult(await ImagePicker.launchImageLibraryAsync(options));
   }
 
   function takeResult(res: ImagePicker.ImagePickerResult) {
@@ -72,7 +72,7 @@ export default function LandmarkStep() {
       }
       next();
     } catch (e: any) {
-      Alert.alert('Unggah foto gagal', e.message ?? String(e), [
+      Alert.alert('Foto belum terunggah', e.message ?? String(e), [
         { text: 'Coba lagi', onPress: saveAndNext },
         { text: 'Lewati foto', onPress: next },
       ]);
@@ -85,52 +85,55 @@ export default function LandmarkStep() {
 
   return (
     <Screen
-      tag="2 / 3"
+      step={{ now: 2, total: 3 }}
       title="Patokan lokasi"
-      subtitle="Tambahkan ciri yang tampak dari jalan."
+      subtitle="Satu foto yang terlihat dari jalan membuat kurir yakin sudah di tempat yang benar."
       footer={
-        <>
-          <Button label="Lanjut ke akses" onPress={saveAndNext} loading={saving} />
-          <Button label="Lewati foto" variant="secondary" onPress={next} disabled={saving} />
-        </>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Button label="Lewati" variant="secondary" onPress={next} disabled={saving} />
+          </View>
+          <View style={{ flex: 1.6 }}>
+            <Button label="Lanjut ke akses" onPress={saveAndNext} loading={saving} />
+          </View>
+        </View>
       }
     >
-      <View
-        style={{
-          height: 220,
-          borderRadius: 14,
-          backgroundColor: '#E6EFE8',
-          overflow: 'hidden',
-          alignItems: 'center',
-          justifyContent: 'center',
-          marginTop: 6,
-        }}
+      <Pressable
+        onPress={fromCamera}
+        accessibilityRole="button"
+        accessibilityLabel={preview ? 'Ganti foto gerbang dengan kamera' : 'Ambil foto gerbang'}
+        style={{ height: 240, borderRadius: 24, backgroundColor: C.mint, overflow: 'hidden', marginTop: 14, alignItems: 'center', justifyContent: 'center' }}
       >
         {preview ? (
           <Image source={{ uri: preview }} style={{ width: '100%', height: '100%' }} resizeMode="cover" />
         ) : (
-          <Text style={{ color: C.muted }}>Belum ada foto gerbang</Text>
+          <View style={{ alignItems: 'center', gap: 10 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.green, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="camera" size={28} color="#fff" />
+            </View>
+            <Text style={{ fontFamily: F.bold, fontSize: 17, color: C.green }}>Foto gerbang dari jalan</Text>
+            <Text style={[s.meta, { textAlign: 'center', paddingHorizontal: 30 }]}>Ketuk untuk membuka kamera</Text>
+          </View>
         )}
-      </View>
+      </Pressable>
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>
         <View style={{ flex: 1 }}>
-          <Button label="Kamera" variant="secondary" onPress={fromCamera} />
+          <Button icon="camera-outline" label="Kamera" variant="secondary" small onPress={fromCamera} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button label="Galeri" variant="secondary" onPress={fromGallery} />
+          <Button icon="images-outline" label="Galeri" variant="secondary" small onPress={fromGallery} />
         </View>
       </View>
 
       <Field
-        label="KETERANGAN FOTO"
+        label="Keterangan foto"
         value={caption}
         onChangeText={setCaption}
-        placeholder="Gerbang hijau dekat pohon"
+        placeholder="Gerbang hijau dekat pohon mangga"
+        hint="Hindari wajah orang dan pelat nomor kendaraan di foto."
       />
-      <Text style={{ color: C.muted, fontSize: 13, marginTop: 10 }}>
-        Hindari wajah orang dan pelat nomor kendaraan di foto.
-      </Text>
     </Screen>
   );
 }
