@@ -13,6 +13,19 @@ export function Splash({ ready, onDone }: { ready: boolean; onDone: () => void }
   const word = useRef(new Animated.Value(0)).current;
   const out = useRef(new Animated.Value(1)).current;
   const introDone = useRef(false);
+  const left = useRef(false);
+  // Simpan nilai `ready` terbaru di ref: callback animasi dibuat saat mount dan
+  // tidak akan melihat perubahan props tanpa ini.
+  const readyRef = useRef(ready);
+  readyRef.current = ready;
+
+  function leave() {
+    if (left.current) return;
+    left.current = true;
+    Animated.timing(out, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() =>
+      onDone(),
+    );
+  }
 
   useEffect(() => {
     Animated.sequence([
@@ -22,8 +35,11 @@ export function Splash({ ready, onDone }: { ready: boolean; onDone: () => void }
       Animated.delay(450),
     ]).start(() => {
       introDone.current = true;
-      if (ready) leave();
+      if (readyRef.current) leave();
     });
+    // Pengaman: apa pun yang terjadi, splash tidak boleh menahan aplikasi lebih dari 5 detik.
+    const t = setTimeout(leave, 5000);
+    return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -31,12 +47,6 @@ export function Splash({ ready, onDone }: { ready: boolean; onDone: () => void }
     if (ready && introDone.current) leave();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-
-  function leave() {
-    Animated.timing(out, { toValue: 0, duration: 320, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(
-      onDone,
-    );
-  }
 
   const pinY = drop.interpolate({ inputRange: [0, 1], outputRange: [-260, 0] });
   const wordY = word.interpolate({ inputRange: [0, 1], outputRange: [24, 0] });
