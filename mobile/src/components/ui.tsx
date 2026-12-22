@@ -46,9 +46,10 @@ export function TopBar(props: { back?: boolean; right?: ReactNode; step?: { now:
   const { back = true, right, step } = props;
   return (
     <View style={s.topbar}>
-      {back && router.canGoBack() ? (
+      {back ? (
         <Pressable
-          onPress={() => router.back()}
+          // Tidak ada layar sebelumnya (mis. setelah logout): kembali ke awal, yang mengarah ke Masuk atau Alamat.
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel="Kembali"

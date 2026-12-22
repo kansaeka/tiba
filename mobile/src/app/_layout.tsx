@@ -21,6 +21,10 @@ function RootStack() {
   const { session } = useAuth();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}>
+      {/* Urutan penting: layar pertama yang tersedia jadi tujuan saat sesi berubah (logout -> Masuk). */}
+      <Stack.Protected guard={!session}>
+        <Stack.Screen name="login" options={{ animation: 'fade' }} />
+      </Stack.Protected>
       <Stack.Protected guard={!!session}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
@@ -30,13 +34,10 @@ function RootStack() {
         <Stack.Screen name="address/[id]/landmark" />
         <Stack.Screen name="address/[id]/access" />
         <Stack.Screen name="address/[id]/share" />
-      </Stack.Protected>
-      <Stack.Protected guard={!session}>
-        <Stack.Screen name="login" options={{ animation: 'fade' }} />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="about" />
       </Stack.Protected>
       <Stack.Screen name="guide" />
-      <Stack.Screen name="privacy" />
-      <Stack.Screen name="about" />
     </Stack>
   );
 }
