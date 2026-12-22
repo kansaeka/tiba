@@ -7,7 +7,7 @@ Khansa Eka Maulana</p>
 <p>
 <img src="docs/screenshots/peta-3d.png" width="200" alt="Peta alamat 3D">
 <img src="docs/screenshots/tandai-gerbang.png" width="200" alt="Tandai gerbang">
-<img src="docs/screenshots/web-kurir.png" width="360" alt="Web kurir">
+<img src="docs/screenshots/web-kurir.png" width="200" alt="Web kurir">
 </p>
 
 ---
@@ -112,19 +112,19 @@ Aplikasi Android (penghuni)  ──►  Supabase  ◄──  Web kurir (Next.js 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/login.png" width="200"><br><b>Masuk</b></td>
-    <td align="center"><img src="docs/screenshots/beranda.png" width="200"><br><b>Daftar alamat</b></td>
-    <td align="center"><img src="docs/screenshots/peta-3d.png" width="200"><br><b>Peta alamat 3D</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/login.png" width="220"><br><b>Masuk</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/beranda.png" width="220"><br><b>Daftar alamat</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/peta-3d.png" width="220"><br><b>Peta alamat 3D</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/tandai-gerbang.png" width="200"><br><b>Tandai bangunan dan gerbang</b></td>
-    <td align="center"><img src="docs/screenshots/akses.png" width="200"><br><b>Akses dan petunjuk</b></td>
-    <td align="center"><img src="docs/screenshots/detail.png" width="200"><br><b>Detail alamat</b></td>
+    <td align="center"><img src="docs/screenshots/tandai-gerbang.png" width="220"><br><b>Tandai bangunan dan gerbang</b></td>
+    <td align="center"><img src="docs/screenshots/akses.png" width="220"><br><b>Akses dan petunjuk</b></td>
+    <td align="center"><img src="docs/screenshots/detail.png" width="220"><br><b>Detail alamat</b></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/bagikan.png" width="200"><br><b>Bagikan ke kurir</b></td>
-    <td align="center"><img src="docs/screenshots/profil.png" width="200"><br><b>Profil</b></td>
-    <td align="center"><img src="docs/screenshots/splash.png" width="200"><br><b>Splash screen</b></td>
+    <td align="center"><img src="docs/screenshots/bagikan.png" width="220"><br><b>Bagikan ke kurir</b></td>
+    <td align="center"><img src="docs/screenshots/profil.png" width="220"><br><b>Profil</b></td>
+    <td align="center"><img src="docs/screenshots/splash.png" width="220"><br><b>Splash screen</b></td>
   </tr>
 </table>
 
@@ -132,8 +132,9 @@ Aplikasi Android (penghuni)  ──►  Supabase  ◄──  Web kurir (Next.js 
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/web-kurir.png" width="520"><br><b>Halaman kurir</b></td>
-    <td align="center"><img src="docs/screenshots/tidak-aktif.png" width="260"><br><b>Tautan dicabut</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/web-kurir.png" width="220"><br><b>Halaman kurir</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/web-jarak.png" width="220"><br><b>Seberapa jauh saya?</b></td>
+    <td align="center" width="33%"><img src="docs/screenshots/tidak-aktif.png" width="220"><br><b>Tautan dicabut</b></td>
   </tr>
 </table>
 
