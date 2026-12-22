@@ -21,11 +21,11 @@ function RootStack() {
   const { session } = useAuth();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}>
-      {/* Urutan penting: layar pertama yang tersedia jadi tujuan saat sesi berubah (logout -> Masuk). */}
-      <Stack.Protected guard={!session}>
+      {/* Belum login -> semua layar terkunci dialihkan ke Masuk. Sudah login -> Masuk dialihkan ke Alamat. */}
+      <Stack.Protected guard={!session} redirectTo={{ name: '(tabs)' }}>
         <Stack.Screen name="login" options={{ animation: 'fade' }} />
       </Stack.Protected>
-      <Stack.Protected guard={!!session}>
+      <Stack.Protected guard={!!session} redirectTo={{ name: 'login' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="address/new" />
