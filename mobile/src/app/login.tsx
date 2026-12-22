@@ -6,21 +6,53 @@ import { RouteSketch } from '@/components/RouteSketch';
 import { Button, C, F, Field, s } from '@/components/ui';
 import { supabase } from '@/lib/supabase';
 
+type Mode = 'masuk' | 'daftar';
+
+function pesanError(message: string) {
+  if (message.includes('Invalid login')) return 'Email atau kata sandi tidak cocok.';
+  if (message.includes('already registered')) return 'Email ini sudah terdaftar. Silakan masuk.';
+  if (message.includes('Password should be')) return 'Kata sandi minimal 6 karakter.';
+  if (message.includes('valid email') || message.includes('invalid format')) return 'Format email belum benar.';
+  return message;
+}
+
 export default function Login() {
+  const [mode, setMode] = useState<Mode>('masuk');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function signIn() {
+  const daftar = mode === 'daftar';
+  const tooShort = daftar && password.length > 0 && password.length < 6;
+  const mismatch = daftar && confirm.length > 0 && confirm !== password;
+  const canSubmit = !!email && !!password && (!daftar || (password.length >= 6 && confirm === password));
+
+  async function submit() {
+    if (!canSubmit) return;
     setBusy(true);
+    if (daftar) {
+      const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+      setBusy(false);
+      if (error) {
+        Alert.alert('Belum bisa mendaftar', pesanError(error.message));
+        return;
+      }
+      // Konfirmasi email mati: sesi langsung aktif dan layout pindah ke beranda.
+      if (!data.session) {
+        Alert.alert('Cek email kamu', 'Kami mengirim tautan konfirmasi. Setelah dikonfirmasi, masuk dengan email dan kata sandi ini.');
+        setMode('masuk');
+      }
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
-    if (error) {
-      Alert.alert(
-        'Belum bisa masuk',
-        error.message.includes('Invalid login') ? 'Email atau kata sandi tidak cocok.' : error.message,
-      );
-    }
+    if (error) Alert.alert('Belum bisa masuk', pesanError(error.message));
+  }
+
+  function switchMode() {
+    setMode(daftar ? 'masuk' : 'daftar');
+    setConfirm('');
   }
 
   return (
@@ -36,13 +68,13 @@ export default function Login() {
               Tunjukkan gerbangmu, bukan atap rumahmu.
             </Text>
             <View style={{ marginTop: 22 }}>
-              <RouteSketch inverse height={150} />
+              <RouteSketch inverse height={daftar ? 110 : 150} />
             </View>
           </SafeAreaView>
 
           <View style={{ paddingHorizontal: 24, paddingTop: 22, paddingBottom: 24, flex: 1 }}>
             <Text style={[s.h2, { fontSize: 24 }]} accessibilityRole="header">
-              Masuk ke akunmu
+              {daftar ? 'Buat akun baru' : 'Masuk ke akunmu'}
             </Text>
             <Field
               label="Email"
@@ -59,15 +91,37 @@ export default function Login() {
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              autoComplete="password"
-              textContentType="password"
-              placeholder="Kata sandi akunmu"
-              onSubmitEditing={signIn}
+              autoComplete={daftar ? 'new-password' : 'password'}
+              textContentType={daftar ? 'newPassword' : 'password'}
+              placeholder={daftar ? 'Minimal 6 karakter' : 'Kata sandi akunmu'}
+              hint={tooShort ? 'Kata sandi minimal 6 karakter.' : undefined}
+              onSubmitEditing={daftar ? undefined : submit}
             />
+            {daftar ? (
+              <Field
+                label="Ulangi kata sandi"
+                value={confirm}
+                onChangeText={setConfirm}
+                secureTextEntry
+                autoComplete="new-password"
+                textContentType="newPassword"
+                placeholder="Ketik ulang kata sandi"
+                hint={mismatch ? 'Kata sandi belum sama.' : undefined}
+                onSubmitEditing={submit}
+              />
+            ) : null}
+
             <View style={{ marginTop: 24 }}>
-              <Button label="Masuk" onPress={signIn} loading={busy} disabled={!email || !password} />
+              <Button label={daftar ? 'Daftar dan masuk' : 'Masuk'} onPress={submit} loading={busy} disabled={!canSubmit} />
             </View>
-            <Pressable onPress={() => router.push('/guide')} style={{ marginTop: 18, alignSelf: 'center', padding: 8 }} accessibilityRole="link">
+
+            <Pressable onPress={switchMode} style={{ marginTop: 16, alignSelf: 'center', padding: 8 }} accessibilityRole="button">
+              <Text style={{ fontFamily: F.regular, fontSize: 15, color: C.muted }}>
+                {daftar ? 'Sudah punya akun? ' : 'Belum punya akun? '}
+                <Text style={{ fontFamily: F.bold, color: C.green }}>{daftar ? 'Masuk' : 'Daftar'}</Text>
+              </Text>
+            </Pressable>
+            <Pressable onPress={() => router.push('/guide')} style={{ marginTop: 4, alignSelf: 'center', padding: 8 }} accessibilityRole="link">
               <Text style={{ fontFamily: F.semibold, fontSize: 15, color: C.green }}>Bagaimana tiba. bekerja?</Text>
             </Pressable>
           </View>
